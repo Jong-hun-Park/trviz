@@ -92,8 +92,11 @@ class Decomposer:
         """
         Decompose sequence into motifs
         :param sequence: a string of tandem repeat sequence
-        :param motifs: a set of motifs to be used for decomposition
-        :param kwargs: keyword arguments for decomposer
+        :param motifs: a set of motifs to be used for decomposition. Each motif should be at least 2 bp long;
+                       boundaries after a 1 bp motif are not detected.
+        :param kwargs: keyword arguments for decomposer. match_score, mismatch_score, insertion_score, and
+                       deletion_score must be integers between -1000 and 1000. Custom scores can change where motifs
+                       are split, so check the results when not using the defaults.
         :return: decomposed sequence
         """
         if not isinstance(sequence, str):
@@ -112,6 +115,11 @@ class Decomposer:
         for motif in motifs:
             if not is_valid_sequence(motif):
                 raise ValueError(f"The motif has invalid characters: {motif}")
+
+        for key in ("match_score", "mismatch_score", "insertion_score", "deletion_score"):
+            value = kwargs.get(key, 0)
+            if not isinstance(value, int) or abs(value) > 1000:
+                raise ValueError(f"{key} must be an integer between -1000 and 1000: {value}")
 
         if self.mode == "DP_CY":
             return decompose_cy(sequence, motifs, kwargs)
