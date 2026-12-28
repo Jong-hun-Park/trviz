@@ -118,7 +118,7 @@ class Decomposer:
 
         for key in ("match_score", "mismatch_score", "insertion_score", "deletion_score"):
             value = kwargs.get(key, 0)
-            if not isinstance(value, int) or abs(value) > 1000:
+            if type(value) is not int or abs(value) > 1000:
                 raise ValueError(f"{key} must be an integer between -1000 and 1000: {value}")
 
         if self.mode == "DP_CY":

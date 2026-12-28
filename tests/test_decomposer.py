@@ -13,7 +13,7 @@ SCORE_KEYS = ["match_score", "mismatch_score", "insertion_score", "deletion_scor
 
 @pytest.mark.parametrize("mode", ["DP", "DP_CY"])
 @pytest.mark.parametrize("key", SCORE_KEYS)
-@pytest.mark.parametrize("value", [-0.5, 1.0, "1", 1001, -1001])
+@pytest.mark.parametrize("value", [-0.5, 1.0, "1", True, 1001, -1001])
 def test_decompose_rejects_invalid_scores(mode, key, value):
     if mode == "DP_CY":
         pytest.importorskip("trviz.cy.decompose")
