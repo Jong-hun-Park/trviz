@@ -216,6 +216,14 @@ cpdef list decompose_cy(
     cdef int start_j = 0
     cdef bint found = False
     cdef DTYPE_t backtrack_max = min_score_threshold
+    cdef DTYPE_t partial_end_score
+    cdef int partial_end_penalty_per_motif_position = max(0, match_score + deletion_score - mismatch_score)
+    # The last motif may end at any position j, not only at its last base, so that a partial copy of the motif at
+    # the end of the sequence becomes its own piece instead of being added as insertions to the last full motif.
+    # The full ends of all motifs are checked first, so that on a tie a full copy of any motif is preferred. A
+    # partial end at position j is penalized by j * (match + deletion - mismatch): the most that a last full copy
+    # whose final j bases are substitutions can gain by being read as a shorter copy (its final j bases deleted)
+    # followed by a partial copy. So such substitutions do not split the last copy.
     for m, motif in enumerate(motifs):
         if backtrack_max < s[len(sequence), m, len(motif)]:
             backtrack_max = s[len(sequence), m, len(motif)]
@@ -223,6 +231,15 @@ cpdef list decompose_cy(
             start_m = m
             start_j = len(motif)
             found = True
+    for m, motif in enumerate(motifs):
+        for j in range(len(motif) - 1, 0, -1):
+            partial_end_score = s[len(sequence), m, j] - j * partial_end_penalty_per_motif_position
+            if backtrack_max < partial_end_score:
+                backtrack_max = partial_end_score
+                start_i = len(sequence)
+                start_m = m
+                start_j = j
+                found = True
 
     if not found:
         raise ValueError("No good match greater than score threshold of {}".format(min_score_threshold))

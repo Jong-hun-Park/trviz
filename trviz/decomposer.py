@@ -173,7 +173,9 @@ class Decomposer:
 
 
         # Solution
-        The best parsing score: max_m( s[len(sequence), m, len(m)] )
+        The best parsing score: max over m of s[len(sequence), m, len(m)] (a full last motif), and over
+        m and 1 <= j < len(m) of s[len(sequence), m, j] - j * max(0, match + deletion - mismatch)
+        (a partial last motif; see the backtracking step for the penalty)
 
         # Proof
         - i = 1, by definition
@@ -332,12 +334,25 @@ class Decomposer:
                     logger.debug("i%s, m%s, %s", i, m, backtrack[i])
 
         # Backtracking - getting decomposed motifs
+        # The last motif may end at any position j, not only at its last base, so that a partial copy of the motif
+        # at the end of the sequence becomes its own piece instead of being added as insertions to the last full
+        # motif. The full ends of all motifs are checked first, so that on a tie a full copy of any motif is
+        # preferred. A partial end at position j is penalized by j * (match + deletion - mismatch): the most that a
+        # last full copy whose final j bases are substitutions can gain by being read as a shorter copy (its final
+        # j bases deleted) followed by a partial copy. So such substitutions do not split the last copy.
         backtrack_start = None
         backtrack_max = min_score_threshold
         for m, motif in enumerate(motifs):
             if backtrack_max < s[len(sequence), m, len(motif)]:
                 backtrack_max = s[len(sequence), m, len(motif)]
                 backtrack_start = (len(sequence), m, len(motif))
+        partial_end_penalty_per_motif_position = max(0, match_score + deletion_score - mismatch_score)
+        for m, motif in enumerate(motifs):
+            for j in range(len(motif) - 1, 0, -1):
+                partial_end_score = s[len(sequence), m, j] - j * partial_end_penalty_per_motif_position
+                if backtrack_max < partial_end_score:
+                    backtrack_max = partial_end_score
+                    backtrack_start = (len(sequence), m, j)
 
         if backtrack_start is None:
             raise ValueError(f"No good match greater than score threshold of {min_score_threshold}")
