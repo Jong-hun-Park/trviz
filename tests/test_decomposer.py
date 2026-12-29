@@ -8,6 +8,27 @@ def tr_decomposer_dp():
     return Decomposer(mode="DP")
 
 
+SCORE_KEYS = ["match_score", "mismatch_score", "insertion_score", "deletion_score"]
+
+
+@pytest.mark.parametrize("mode", ["DP", "DP_CY"])
+@pytest.mark.parametrize("key", SCORE_KEYS)
+@pytest.mark.parametrize("value", [-0.5, 1.0, "1", True, 1001, -1001])
+def test_decompose_rejects_invalid_scores(mode, key, value):
+    if mode == "DP_CY":
+        pytest.importorskip("trviz.cy.decompose")
+    with pytest.raises(ValueError, match=key):
+        Decomposer(mode=mode).decompose("ACGTACGT", ["ACGT"], **{key: value})
+
+
+@pytest.mark.parametrize("mode", ["DP", "DP_CY"])
+def test_decompose_accepts_scores_at_limit(mode):
+    if mode == "DP_CY":
+        pytest.importorskip("trviz.cy.decompose")
+    scores = {"match_score": 1000, "mismatch_score": -1000, "insertion_score": -1000, "deletion_score": -1000}
+    assert Decomposer(mode=mode).decompose("ACGTACGT", ["ACGT"], **scores) == ["ACGT", "ACGT"]
+
+
 @pytest.mark.parametrize(
     "sequence, motifs, expected",
     [
