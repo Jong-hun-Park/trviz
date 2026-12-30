@@ -57,6 +57,18 @@ For more detailed descriptions, see the full documentation at [readthedocs](http
 
 # Code examples
 
+## Motif decomposition
+
+```python
+from trviz.decomposer import Decomposer
+
+tr_decomposer = Decomposer()
+tr_sequence = "ACCTTGACCTTGACCTTGACCTTG"
+motifs = ["ACCTTG"]
+tr_decomposer.decompose(tr_sequence, motifs)
+# >>> ["ACCTTG", "ACCTTG", "ACCTTG", "ACCTTG"]
+```
+
 ## Generate a plot (saves to disk)
 
 ```python
@@ -106,18 +118,6 @@ tr_visualizer.visualizer.trplot(
 )
 # ... draw something else into axes[1] ...
 fig.savefig("multi_panel.pdf")
-```
-
-## Motif decomposition
-
-```python
-from trviz.decomposer import Decomposer
-
-tr_decomposer = Decomposer()
-tr_sequence = "ACCTTGACCTTGACCTTGACCTTG"
-motifs = ["ACCTTG"]
-tr_decomposer.decompose(tr_sequence, motifs)
-# >>> ["ACCTTG", "ACCTTG", "ACCTTG", "ACCTTG"]
 ```
 
 # Citation

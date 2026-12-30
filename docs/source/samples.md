@@ -1,6 +1,17 @@
 Code samples
 ============
 
+## Decomposition
+```python
+from trviz.decomposer import Decomposer
+
+tr_decomposer = Decomposer()
+tr_sequence = "ACCTTGACCTTGACCTTGACCTTG"
+motifs = ["ACCTTG"]
+tr_decomposer.decompose(tr_sequence, motifs)
+# >>> ['ACCTTG', 'ACCTTG', 'ACCTTG', 'ACCTTG']
+```
+
 ## Generating a TR plot
 ```python
 from trviz.main import TandemRepeatVizWorker
@@ -13,17 +24,6 @@ motifs = ['ACTG', 'ACTT']
 
 tr_visualizer.generate_trplot(tr_id, sample_ids, tr_sequences, motifs)
 ``` 
-
-## Decomposition
-```python
-from trviz.decomposer import Decomposer
-
-tr_decomposer = Decomposer()
-tr_sequence = "ACCTTGACCTTGACCTTGACCTTG"
-motifs = ["ACCTTG"]
-tr_decomposer.decompose(tr_sequence, motifs)
-# >>> ['ACCTTG', 'ACCTTG', 'ACCTTG', 'ACCTTG']
-```
 
 ## Encoding
 ```python
